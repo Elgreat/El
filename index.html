@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EL Graphics | Web Development, Graphic Design & AI Videos in Delta State</title>
+<meta name="description" content="EL Graphics builds websites, designs brands and makes AI videos for businesses in Delta State, Nigeria. Get a free consultation on WhatsApp.">
+<link rel="icon" href="images/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a href="#top" class="brand"><img src="images/logo.jpg" alt="EL Graphics logo"></a>
+  <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">Menu</button>
+  <nav id="nav">
+    <a href="#services">Services</a>
+    <a href="#sample">Sample</a>
+    <a href="#work">Our work</a>
+    <a href="#about">About</a>
+    <a href="#contact" class="nav-cta">Get a free quote</a>
+  </nav>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="hero-text">
+    <h1>Your business, built to be noticed.</h1>
+    <p>We build websites, design brands and make AI videos for businesses in Delta State and beyond.</p>
+    <div class="actions">
+      <a class="btn btn-solid" href="#contact">Start your project</a>
+      <a class="btn btn-line" href="#work">See our work</a>
+    </div>
+  </div>
+  <div class="hero-logo"><img src="images/logo.jpg" alt="EL Graphics: Creative Design & Technology"></div>
+</section>
+
+<section id="services" class="services">
+  <div class="wrap">
+    <h2>Pick what you need</h2>
+    <p class="lead-dark">Tap every option you want. Your choices go straight into your WhatsApp request.</p>
+    <div class="service-list">
+      <article>
+        <h3>Website development</h3>
+        <p>Custom, mobile-friendly websites, online stores with payments, and ongoing care.</p>
+        <a class="see-sample" href="#sample">See a sample website</a>
+        <div class="picks" role="group" aria-label="Website development options"><button type="button" class="pick" aria-pressed="false" data-group="Website development">Custom responsive website</button><button type="button" class="pick" aria-pressed="false" data-group="Website development">E-commerce store</button><button type="button" class="pick" aria-pressed="false" data-group="Website development">Website maintenance</button></div>
+      </article>
+      <article>
+        <h3>Graphic design</h3>
+        <p>Everything your brand needs to look professional, online and in print.</p>
+        <div class="picks" role="group" aria-label="Graphic design options"><button type="button" class="pick" aria-pressed="false" data-group="Graphic design">Brand identity and logo</button><button type="button" class="pick" aria-pressed="false" data-group="Graphic design">Flyers and posters</button><button type="button" class="pick" aria-pressed="false" data-group="Graphic design">Business cards</button><button type="button" class="pick" aria-pressed="false" data-group="Graphic design">Printing</button></div>
+      </article>
+      <article>
+        <h3>AI videos and animation</h3>
+        <p>Videos that grab attention without the cost of a film crew.</p>
+        <div class="picks" role="group" aria-label="AI videos and animation options"><button type="button" class="pick" aria-pressed="false" data-group="AI videos and animation">AI-generated promo</button><button type="button" class="pick" aria-pressed="false" data-group="AI videos and animation">Explainer video</button><button type="button" class="pick" aria-pressed="false" data-group="AI videos and animation">Dynamic social media content</button></div>
+      </article>
+      <article>
+        <h3>And more</h3>
+        <p>Help for customers to find you and trust you.</p>
+        <div class="picks" role="group" aria-label="And more options"><button type="button" class="pick" aria-pressed="false" data-group="And more">SEO</button><button type="button" class="pick" aria-pressed="false" data-group="And more">Content strategy</button><button type="button" class="pick" aria-pressed="false" data-group="And more">Other digital solutions</button></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="sample" class="sample">
+  <div class="wrap">
+    <h2>See it before you order</h2>
+    <p class="lead">Tell us about your business and a sample website, design or video appears right here.</p>
+    <div class="sample-grid">
+      <form id="sampleForm">
+        <label>Business name<input id="sName" placeholder="e.g. Grace Fashion House" maxlength="40"></label>
+        <div class="types-box">
+          <span class="lbl">What would you like to see?</span>
+          <div class="modes">
+            <button type="button" class="mode" data-mode="website" aria-pressed="true">Website</button>
+            <button type="button" class="mode" data-mode="design" aria-pressed="false">Graphic design</button>
+            <button type="button" class="mode" data-mode="video" aria-pressed="false">AI video</button>
+          </div>
+          <span class="lbl">Style</span>
+          <div class="types" id="sTypes"></div>
+        </div>
+        <label>Describe what you need<textarea id="sPrompt" rows="4" placeholder="e.g. An online shop for ankara fashion with a pink theme and delivery across Delta State"></textarea></label>
+        <button class="btn btn-solid" type="submit">Show my sample</button>
+        <a class="btn btn-line" id="claudeBtn" href="https://claude.ai/new" target="_blank" rel="noopener">Open in Claude (free)</a>
+        <p class="note">The sample is a quick preview, built by AI from your description (your text is sent to an AI service). We design the real site around your brand, photos and products. The Claude button builds it free in your own Claude account.</p>
+      </form>
+      <div class="preview">
+        <div class="preview-bar">
+          <div id="devToggle"><button type="button" class="dev-btn on" data-w="desktop">Desktop</button><button type="button" class="dev-btn" data-w="phone">Phone</button></div>
+          <button type="button" id="useSample" class="btn btn-line">I want this site</button>
+        </div>
+        <div class="gen" id="gen" hidden><span class="spin"></span><span id="genText"></span></div>
+        <p class="hint" id="sHint" aria-live="polite"></p>
+        <div class="frame desktop" id="frame"><iframe id="sampleFrame" title="Sample website preview" sandbox="allow-scripts"></iframe></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="work" class="work">
+  <div class="wrap">
+    <h2>Our work</h2>
+    <p class="lead">Brand design from our own studio: a business card and a service flyer.</p>
+    <div class="work-grid">
+      <figure><img src="images/business-card.jpg" alt="EL Graphics business card, front and back" loading="lazy"><figcaption>Business card</figcaption></figure>
+      <figure><img src="images/flyer.jpg" alt="EL Graphics services flyer" loading="lazy"><figcaption>Service flyer</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="about" class="about">
+  <div class="wrap about-grid">
+    <img src="images/founder.jpg" alt="The EL Graphics founder working on a laptop" loading="lazy">
+    <div>
+      <h2>Creative design and technology under one roof</h2>
+      <p>EL Graphics is a Delta State studio that handles the full look of your business: the website, the logo, the flyers and the videos. You deal with one team, and everything matches.</p>
+      <p>Tell us what you sell and who you want to reach. We reply on WhatsApp, agree a plan, and get building.</p>
+      <a class="btn btn-solid" href="#contact">Talk to us</a>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="wrap contact-grid">
+    <div>
+      <h2>Free consultation</h2>
+      <p>Send a message and we will reply on WhatsApp.</p>
+      <ul class="contact-list">
+        <li><span>WhatsApp</span><a href="https://wa.me/2348168837621">+234 816 883 7621</a></li>
+        <li><span>Call</span><a href="tel:+2347060487670">+234 706 048 7670</a></li>
+        <li><span>Email</span><a href="mailto:graciouselgreat@gmail.com">graciouselgreat@gmail.com</a></li>
+        <li><span>Location</span>Delta State, Nigeria</li>
+      </ul>
+    </div>
+    <form id="quoteForm">
+      <label>Your name<input name="name" required autocomplete="name"></label>
+      <div class="chosen">
+        <strong>Your selection</strong>
+        <div id="chosenList" class="chips" aria-live="polite"></div>
+        <p id="chosenEmpty" class="note">Nothing selected yet. <a href="#services">Choose services</a> or describe what you need below.</p>
+      </div>
+      <label>Anything else we should know?<textarea name="message" rows="4" placeholder="Your business, deadline, ideas..."></textarea></label>
+      <button class="btn btn-solid" type="submit">Send on WhatsApp</button>
+      <p class="note" id="formError" role="alert" hidden>Please choose at least one service or write a short message.</p>
+      <p class="note">This opens WhatsApp with your message ready to send.</p>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>&copy; <span id="year"></span> EL Graphics. Creative Design &amp; Technology.</p>
+</footer>
+
+<div class="selection-bar" id="selBar" hidden><span id="selCount"></span><a class="btn btn-solid" href="#contact">Send my request</a></div>
+
+<a class="wa-float" href="https://wa.me/2348168837621" aria-label="Chat on WhatsApp">WhatsApp us</a>
+
+<script src="sample.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

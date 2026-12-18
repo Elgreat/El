@@ -288,7 +288,7 @@ footer{background:#111;color:#bbb;text-align:center;padding:24px;font-size:13px}
     MODES[state.mode].types.forEach(([t, label]) => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "tchip"; b.dataset.type = t; b.textContent = label;
-      b.addEventListener("click", () => show(state.mode, t));
+      b.addEventListener("click", () => { show(state.mode, t); runAI(); });
       box.appendChild(b);
     });
   }
@@ -330,8 +330,17 @@ footer{background:#111;color:#bbb;text-align:center;padding:24px;font-size:13px}
   // ---- Live AI generation (needs the serverless function in /api, see AI-SETUP.md) ----
   const AI_ENDPOINT = "/api/generate";
   const IS_LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  let aiCtl = null, aiQuota = false;
+  let aiCtl = null, aiQuota = false, aiError = "";
+  const DEBUG = /[?&]debug\b/.test(location.search);
   function gen(text) { const g = $("gen"); if (!g) return; g.hidden = !text; $("genText").textContent = text || ""; }
+  async function runAI() {
+    if (!$("sPrompt").value.trim()) return;
+    const ok = await generateAI(makeO());
+    if (ok) return;
+    const why = (DEBUG || IS_LOCAL) ? " (" + aiError + ")" : "";
+    if (aiQuota) hint("Our free AI quota is used up for now, so this is a template sample. You can still build it free with the Open in Claude button.");
+    else hint("Here is a quick template sample based on your brief." + why);
+  }
   async function generateAI(o) {
     if (aiCtl) aiCtl.abort();
     aiCtl = new AbortController();
@@ -339,9 +348,12 @@ footer{background:#111;color:#bbb;text-align:center;padding:24px;font-size:13px}
     const what = { website: "website", design: "design", video: "animated video" }[state.mode];
     btn.disabled = true; gen("Designing your " + what + "...");
     try {
-      const res = await fetch(AI_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, signal: aiCtl.signal, body: JSON.stringify({ prompt: o.prompt, name: $("sName").value.trim(), mode: state.mode, type: state.type }) });
+      const res = await fetch(AI_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, signal: aiCtl.signal, body: JSON.stringify({ debug: DEBUG, prompt: o.prompt, name: $("sName").value.trim(), mode: state.mode, type: state.type }) });
       aiQuota = res.status === 429;
-      if (!res.ok || !res.body) throw new Error("status " + res.status);
+      if (!res.ok || !res.body) {
+        let d = {}; try { d = await res.json(); } catch (x) { /* not json */ }
+        throw new Error("status " + res.status + (d.detail ? " - " + d.detail : d.error ? " - " + d.error : res.status === 404 ? " - /api/generate was not found, so the api folder was not deployed" : ""));
+      }
       const reader = res.body.getReader(), dec = new TextDecoder();
       let acc = "";
       for (;;) {
@@ -351,13 +363,15 @@ footer{background:#111;color:#bbb;text-align:center;padding:24px;font-size:13px}
         gen("Designing your " + what + "... " + Math.round(acc.length / 100) / 10 + "k characters written");
       }
       const i = acc.search(/<!DOCTYPE|<html/i);
-      if (i < 0) throw new Error("no html returned");
+      if (i < 0) throw new Error("the AI returned no page");
+      if (!/<\/html>\s*(```)?\s*$/i.test(acc.trim())) throw new Error("the AI answer was cut off (it took too long)");
       if (mine !== token) return true;
       setFrame(acc.slice(i).replace(/```\s*$/, "").trim());
       hint("Built from your brief by AI. The final site is refined with you and uses your own photos and content.");
       return true;
     } catch (e) {
       if (e.name === "AbortError") return true;
+      aiError = e.message;
       console.warn("Live AI is not available:", e.message);
       return false;
     } finally { btn.disabled = false; gen(""); }
@@ -378,7 +392,7 @@ footer{background:#111;color:#bbb;text-align:center;padding:24px;font-size:13px}
   const cb = $("claudeBtn");
   if (cb) cb.addEventListener("click", () => { cb.href = claudeUrl(); });
 
-  document.querySelectorAll(".mode").forEach(b => b.addEventListener("click", () => show(b.dataset.mode)));
+  document.querySelectorAll(".mode").forEach(b => b.addEventListener("click", () => { show(b.dataset.mode); runAI(); }));
   $("sampleForm").addEventListener("submit", async e => {
     e.preventDefault();
     const text = $("sPrompt").value;
@@ -387,10 +401,7 @@ footer{background:#111;color:#bbb;text-align:center;padding:24px;font-size:13px}
     else if (text.trim() && state.mode === "website") show("website", "business", "We could not tell the kind of site from your brief, so here is a company site. Pick a style on the left to change it.");
     else render();
     frame.scrollIntoView({ behavior: "smooth", block: "center" });
-    if (!text.trim()) return;
-    const ok = await generateAI(makeO());
-    if (!ok && aiQuota) hint("Our free AI quota is used up for now, so this is a template sample. You can still build it free with the Open in Claude button.");
-    else if (!ok) hint(IS_LOCAL ? "Live AI is not connected yet (see AI-SETUP.md), so this is a template sample." : "Here is a quick sample based on your brief.");
+    await runAI();
   });
   document.querySelectorAll(".dev-btn").forEach(b => b.addEventListener("click", () => {
     document.querySelectorAll(".dev-btn").forEach(x => x.classList.toggle("on", x === b));
